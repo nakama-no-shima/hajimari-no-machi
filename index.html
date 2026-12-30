@@ -65,6 +65,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media(max-width:799px){#caseB{width:44px;height:44px;font-size:24px}#edit .b.s{font-size:12px}#tray{grid-auto-columns:78px}.pc{height:84px}#tags span{font-size:13px}}
 @media(max-height:700px) and (max-width:799px){.pc{height:70px}.pc img{height:42px}}
 @media(max-height:600px) and (max-width:799px){#tray{grid-template-rows:auto}}
+#nami{position:fixed;inset:0;background:linear-gradient(#a9dcec,#58b9d8);opacity:0;pointer-events:none;transition:opacity .6s;z-index:20}#nami.on{opacity:1;pointer-events:auto}#shipB{position:fixed;left:0;top:0;min-height:44px;padding:4px 16px;border-radius:22px;background:#24566f;color:#fff;font-size:14px;border:3px solid #fff;box-shadow:0 3px 8px #4a342655;white-space:nowrap;z-index:2}@media(max-width:799px){#askp,#askp .row{flex-wrap:wrap}#askp #askT{flex:1 0 100%;order:-1}#askp #goB{flex:1}}
 </style>
 </head>
 <body>
@@ -75,7 +76,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   <div id="edit"><div id="tray"></div><div class="row"><button class="b r" id="rot">回転</button><button class="b u" id="undo">もどす</button><button class="b s" id="clear">全部はずす</button><button class="b s" id="back">建物</button><button class="b g" id="ok"></button></div></div>
   <div id="menu" hidden><div id="cards"></div></div>
   <div id="askp" hidden><button class="b s" id="reset2" hidden>はじめから</button><p id="askT"></p><button class="b g" id="goB"></button></div>
-  <div id="goalp" hidden><b id="gT"></b><p id="gS"></p><div id="gL"></div><div class="row"><button class="b s" id="reset">はじめから</button><button class="b g" id="look">町をながめる</button></div></div>
+  <div id="goalp" hidden><b id="gT"></b><p id="gS"></p><div id="gL"></div><div class="row"><button class="b s" id="reset">はじめから</button><button class="b u" id="shipG" hidden>船に乗る</button><button class="b g" id="look">町をながめる</button></div></div>
   <div id="res" hidden>
     <div class="pct">満足率 <b id="pct">0</b>%</div><div class="meter"><i id="bar"></i><u><span>目安 66%</span></u></div>
     <p class="note">何％でも、町に建てられます。あとから直せます</p>
@@ -88,7 +89,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <div id="found" hidden><small>大当たり！</small><span></span></div>
 <button id="shp" class="card" hidden></button><button id="keepB" class="card" hidden>町を残す</button><a id="mvA" class="card" target="_blank" rel="noopener" hidden>新しい場所へ引っこす（町もいっしょ）</a><button id="caseB" hidden>！</button><button id="caseX" class="card" hidden>町へもどる</button><div id="warn" class="card" hidden></div><div id="mv" class="card" hidden><p id="mvT"></p><button class="b s" id="mvN">いまの町のまま</button><button class="b g" id="mvY">リンクの町を開く</button></div><div id="tabs" class="card" hidden><button aria-pressed="true">部屋</button><button aria-pressed="false">1マスのもの</button></div>
 <div id="hint" hidden aria-hidden="true"><img alt=""><svg viewBox="0 0 24 24"><path d="M9 11V4.5a1.7 1.7 0 0 1 3.4 0V10l5.2 1.1c1.2.3 2 1.3 1.9 2.5l-.5 4.6A4 4 0 0 1 15 22h-3.2a4 4 0 0 1-3-1.4l-4-4.7c-1-1.3.6-2.9 1.9-2L9 15.500z"/></svg></div>
-<div id="tap" class="card" hidden>タッチで次へ</div>
+<div id="nami"></div><script>try{if(sessionStorage.getItem("machi-fune")==="machi-hajimari")document.getElementById("nami").className="on"}catch(e){}</script><button id="shipB" hidden>なぎさの街へ</button><div id="tap" class="card" hidden>タッチで次へ</div>
 <script>
 "use strict";
 const $=i=>document.getElementById(i),TAU=Math.PI*2,rnd=(a=1,b=0)=>b+Math.random()*(a-b),clamp=(v,a,b)=>v<a?a:v>b?b:v,mixn=(a,b,t)=>a+(b-a)*t;
@@ -721,7 +722,7 @@ if(!save.draft||typeof save.draft!=="object")save.draft={};
 /* 町をリンクに入れる。間取りと置き場所だけ */
 const packF=F=>F.map(l=>l.map(p=>[p.k,p.r,p.x,p.z,p.lock?1:0].join(".")).join("~")),openF=a=>Array.isArray(a)?a.map(s=>String(s).split("~").filter(Boolean).map(t=>{const[k,r,x,z,l]=t.split(".");return{k,r:+r,x:+x,z:+z,...(l==="1"?{lock:true}:{})}})):[];
 function pack(){const o={l:save.town?.lots||{},h:{},b:{},d:{},n:save.town?.done?1:0,c:save.town?.cd||[]};for(const b of B){const v=save[b.id],d=save.draft[b.id],h=save.hits?.[b.id];if(v)o.b[b.id]=[v.sh||0,packF(v.F)];if(d&&d.F.flat().length)o.d[b.id]=[d.sh,d.fl,packF(d.F)];if(h)o.h[b.id]=Object.keys(h)}return btoa(JSON.stringify(o)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-const townURL=()=>HOME+"?openExternalBrowser=1#m="+pack();
+const sisPack=()=>{const x=getL("machi-nagisa-pk"),q=x&&/^[\w-]+$/.test(x)&&unpack(x);return q&&(Object.keys(q.b).length||Object.keys(q.d||{}).length)?"&x="+x:""};const townURL=()=>HOME+"?openExternalBrowser=1#m="+pack()+sisPack();
 function unpack(t){try{const o=JSON.parse(atob(t.replace(/-/g,"+").replace(/_/g,"/")));return o&&typeof o==="object"&&o.b&&typeof o.b==="object"?o:null}catch(e){return null}}
 function rebuild(o){const n={hint:1,hits:{},draft:{},town:{lots:{},done:o.n?1:0,cd:(Array.isArray(o.c)?o.c:[]).filter(k=>typeof k==="string").slice(0,9)}},used=new Set;for(const b of B){const v=o.b[b.id],d=o.d?.[b.id],h=o.h?.[b.id];setB(b);
   if(Array.isArray(v)){shp[b.id]=shOK(b,v[0]);const G=slim(tidy(b,openF(v[1])));if(valid(b,G)){n[b.id]={F:G,s:judge(G).score,sh:shp[b.id]};const l=o.l?.[b.id];if(Number.isInteger(l)&&l>=0&&l<7&&!used.has(l)){used.add(l);n.town.lots[b.id]=l}}else n.draft[b.id]={F:G,sh:shp[b.id],fl:0}}
@@ -729,8 +730,8 @@ function rebuild(o){const n={hint:1,hits:{},draft:{},town:{lots:{},done:o.n?1:0,
 const hasTown=s=>B.some(b=>s[b.id]||s.draft?.[b.id]?.F?.flat().length);
 let MOVING=false;const swap=(n)=>{const had=hasTown(save);if(had){delete save.sw;setL(MAE,JSON.stringify(save));n.sw=1}const raw=JSON.stringify(n);if(setL("machi-hajimari",raw)){MOVING=true;location.reload()}};
 /* 引っこしの知らせ */
-{const m=/^#m=([\w-]+)$/.exec(location.hash),o=m&&unpack(m[1]);if(m)history.replaceState(null,"",location.pathname+location.search);
- if(o){const n=Object.keys(o.b).length,go=()=>swap(rebuild(o));if(!hasTown(save))go();else{$("mvT").textContent=`リンクの町（建物${n}つ）を開きますか？ いまの町は「前の町にもどす」で戻せます`;$("mv").hidden=false;$("mvY").onclick=go;$("mvN").onclick=()=>$("mv").hidden=true}}}
+{const IN="machi-hajimari-in",h0=/^#m=([\w-]+)(?:&x=([\w-]+))?$/.exec(location.hash),w0=!h0&&getL(IN),m=h0||(w0?[0,w0]:null),o=m&&unpack(m[1]),drop=()=>{try{localStorage.removeItem(IN)}catch(e){}};if(m)history.replaceState(null,"",location.pathname+location.search);
+ if(o){const n=Object.keys(o.b).length,go=()=>{drop();if(m[2])setL("machi-nagisa-in",m[2]);try{if(w0)sessionStorage.setItem("machi-fune","machi-hajimari")}catch(e){}swap(rebuild(o))};if(!n&&!Object.keys(o.d||{}).length){drop();if(m[2]){setL("machi-nagisa-in",m[2])}}else if(!hasTown(save))go();else{$("mvT").textContent=`リンクの町（建物${n}つ）を開きますか？ いまの町は「前の町にもどす」で戻せます`;$("mv").hidden=false;$("mvY").onclick=go;$("mvN").onclick=()=>{drop();$("mv").hidden=true}}}}
 if(!setL("machi-test","1")){$("warn").textContent="この画面では、町を覚えておけません。SafariやChromeで開いてください";$("warn").hidden=false}
 if(AT_HOME)try{navigator.storage?.persist?.()}catch(e){}
 /* ===== はじまりの町：7つの建物をつなげる ===== */
@@ -889,8 +890,8 @@ function next(){if(clock<lines.t)return;$("found").hidden=true;li++;if(li>=lines
 function event2(){quiet();acts=[];store();cur1()?event():goalIn()}
 function goalIn(){set("free");acts=[];thief=baker=cop=null;shown=avg();busy();const n=homes();
   $("gL").innerHTML="";for(const id of[...built()].sort((a,b)=>save[a].s-save[b].s)){const e=document.createElement("button");e.className="cd"+(save[id].s>=66?" done":"");e.innerHTML=`<img alt="" draggable="false" src="${pic[id]||""}"><b>${nameOf(id)}</b><small>${save[id].s}%</small>`;e.onclick=()=>{audio();peek(id)};$("gL").append(e)}
-  const ok=n>=90;$("gT").textContent=ok?`はじまりの町、完成！ ${n}人`:`あと${90-n}人で、町が完成！`;$("gS").textContent=ok?"建物をさわると、中を見たり直したりできます。次の街は、まだ準備中です":"建物の満足率を上げると、住む人がふえます。直す建物をえらんでください";text(ok?`${n}人が住む町になりました`:"もう少しで、町が完成します");side("goalp");
-  if(ok&&!T.done){T.done=1;store();badge("90人たっせい！","町が完成しました");SE.done();setTimeout(()=>$("found").hidden=true,3500);if(!calm)for(let i=0;i<130;i++)bits.push({x:rnd(7,-7),y:rnd(5,2.5),z:rnd(6,-6),vx:rnd(1,-1),vy:rnd(3,1),vz:rnd(1,-1),s:rnd(.2,.1),c:["#ffc531","#e4572e","#1f8a86","#ff9ab8","#5a83c4"][i%5],t:3.4,l:3.4,g:3,box:1,r:rnd(6)})}}
+  const ok=n>=90;$("gT").textContent=ok?`はじまりの町、完成！ ${n}人`:`あと${90-n}人で、町が完成！`;$("gS").textContent=ok?"建物をさわると、中を見たり直したりできます。船に乗ると、海辺の街へ行けます":"建物の満足率を上げると、住む人がふえます。直す建物をえらんでください";text(ok?`${n}人が住む町になりました`:"もう少しで、町が完成します");side("goalp");
+  if(ok&&!T.done){if(!SIS0)shipAt=clock+1;T.done=1;store();setTimeout(()=>{if(scene==="free"&&mode==="town")say(captain(),"むかえに来たよ。海辺の街へ、行ってみないかい？",6)},4600);badge("90人たっせい！","町が完成しました");SE.done();setTimeout(()=>$("found").hidden=true,3500);if(!calm)for(let i=0;i<130;i++)bits.push({x:rnd(7,-7),y:rnd(5,2.5),z:rnd(6,-6),vx:rnd(1,-1),vy:rnd(3,1),vz:rnd(1,-1),s:rnd(.2,.1),c:["#ffc531","#e4572e","#1f8a86","#ff9ab8","#5a83c4"][i%5],t:3.4,l:3.4,g:3,box:1,r:rnd(6)})}}
 function peek(id){if(!["ask","free"].includes(scene))return;quiet();leave();const b=B.find(b=>b.id===id);setB(b);thumbs();F=save[id].F.map(l=>l.map(p=>({...p})));fresh();rotOf={};$("back").textContent="町へ";for(const f in F)land=[];peeking=true;result()}
 $("look").onclick=()=>{$("panel").classList.add("away");$("tap").hidden=false;$("tap").textContent="建物をさわると、中が見えます"};
 $("reset").onclick=$("reset2").onclick=e=>{const b=e.currentTarget;if(b.id==="reset2"&&(!stage()||save.sw)){try{const o=JSON.parse(getL(MAE));if(o){if(!hasTown(save))localStorage.removeItem(MAE);swap(o)}}catch(e){}return}if(clock-sure>3){sure=clock;b.textContent="本当に消す？";setTimeout(()=>b.textContent="はじめから",3000);return}setL(MAE,JSON.stringify(save));MOVING=true;T.lots={};set("place");mode="menu";for(const k in save)delete save[k];store();location.reload()};
@@ -901,19 +902,32 @@ function townStep(dt){sT+=dt;
   if(TALKS.includes(scene)){if(li<0?clock>=lines.t:talker&&bubT<.05)next()}
   else if(scene==="ask"){if(thief&&bubT<=-1.4){const[p,t]=GAG[(gag++)%GAG.length]();say(p,t,2.4)}}
   else if(scene==="build"){dropT.y=Math.max(0,3.2-(sT/.42)**2*3.2);if(!dropT.y&&!dropT.hit){dropT.hit=1;landed(dropT.id)}if(sT>2.1){const id=dropT.id;dropT=null;after(id)}}
-  else if(scene==="after"&&sT>3.5)event2();
+  else if(scene==="after"&&sT>3.5)event2();else if(scene==="dock"&&sT>(calm?.8:3.3))enter();
   const s=sat();shown+=clamp(s-shown,-9*dt,9*dt);if(scene==="after"||scene==="free")shown=mixn(shown,s,Math.min(1,dt*3));satUI0();busy();
   if(talker){bubT-=dt;if(bubT<=0&&!TALKS.includes(scene))$("bubble").hidden=true}else bubT-=dt;
   agents=[...walkers,thief,baker,cop].filter(Boolean);for(const w of walkers)stepWalker(w,dt);if(thief&&scene!=="caught")stepThief(dt);if(baker&&scene!=="caught")stepBaker(dt);if(cop&&scene!=="caught")stepCop(dt);
   if(cars.length<traffic&&stage()){const c=PARK[cars.length];c.p=-LIM[c.ax]*c.dir;if(!cars.some(o=>o.ax===c.ax&&o.dir===c.dir&&Math.abs(o.p-c.p)<2.2))cars.push(c)}if(cars.length>traffic||!stage())cars.length=stage()?traffic:0;
   for(const c of cars){if(c.t==="blue"||c.t==="police")c.t="koban"in T.lots?"police":"blue";stepCar(c,dt)}camera()}
 const PARK=cars.splice(0);
-function camera(){const all=portrait()?{x:-.2,z:.2,w:18.6,h:13}:{x:.2,z:.2,w:21.5,h:13},cl=(p,w=7.5)=>({x:p.x,z:p.z,w,h:w*.72});let g=all;
-  if(scene==="case"&&csNow!=="thief"){const[x,z]=csAt();g=cl({x:(talker||{x}).x,z:(talker||{z}).z},portrait()?5:6.4)}else if(scene==="event"&&acts.length){const p=talker||acts[0];g=cl({x:p.x*.92,z:p.z*.92},portrait()?6:7.5)}else if(scene==="case")g=cl({x:mixn(thief.x,lotOf("pan").x,.5),z:mixn(thief.z,lotOf("pan").z,.4)});else if(scene==="build")g=cl(lotOf(dropT.id),8);else if(scene==="after")g=cl({x:lines.at.x,z:lines.at.z+.5},7);else if(scene==="hunt")g=cl({x:thief.x*.8,z:thief.z*.8},portrait()?8.5:9.5);else if(scene==="caught")g=cl(thief,5);
+function camera(){const all=shipHere()?portrait()?{x:-2.4,z:2.6,w:24,h:15}:{x:-1.3,z:1.7,w:22.5,h:14.6}:portrait()?{x:-.2,z:.2,w:18.6,h:13}:{x:.2,z:.2,w:21.5,h:13},cl=(p,w=7.5)=>({x:p.x,z:p.z,w,h:w*.72});let g=all;
+  if(scene==="sail"||scene==="dock"){const f=ferryAt();g=cl({x:f.x-.4,z:mixn(DOCK.z,f.z,.5)-.4},portrait()?7.5:10)}else if(scene==="case"&&csNow!=="thief"){const[x,z]=csAt();g=cl({x:(talker||{x}).x,z:(talker||{z}).z},portrait()?5:6.4)}else if(scene==="event"&&acts.length){const p=talker||acts[0];g=cl({x:p.x*.92,z:p.z*.92},portrait()?6:7.5)}else if(scene==="case")g=cl({x:mixn(thief.x,lotOf("pan").x,.5),z:mixn(thief.z,lotOf("pan").z,.4)});else if(scene==="build")g=cl(lotOf(dropT.id),8);else if(scene==="after")g=cl({x:lines.at.x,z:lines.at.z+.5},7);else if(scene==="hunt")g=cl({x:thief.x*.8,z:thief.z*.8},portrait()?8.5:9.5);else if(scene==="caught")g=cl(thief,5);
   else if(view)g={...all,...view};if(near1&&["ask","free"].includes(scene))g={...g,w:g.w*.55,h:g.h*.55};Object.assign(goal,{x:g.x,y:.6,z:g.z,w:g.w,h:g.h,p:.68,yw:.785})}
 
 /* 絵 */
 function tent(x,z,c,yw){inT(x,.09,z,1,()=>{put(M.roof,0,.34,0,.95,.66,1,c,0,qy(yw));put(M.box,.5*Math.sin(yw)*1.01,.2,.5*Math.cos(yw)*1.01,.2,.4,.03,"#4a3a30",0,qy(yw))})}
+const SAND="#f1dfb4",SEA="#58b9d8",PIER=["#d2ab7a","#c69c6a"];
+function sailboat(x,z,yaw,c,s=1){const b=calm?0:Math.sin(clock*1.6+x)*.03;inT(x,.03+b,z,s,()=>{const Q=qy(yaw),C=Math.cos(yaw),N=Math.sin(yaw),P=(m,a,y,d,sx,sy,sz,cl)=>put(M[m],a*C+d*N,y,-a*N+d*C,sx,sy,sz,cl,0,Q);P("box",0,.14,0,1.5,.26,.6,c);P("box",.82,.17,0,.4,.2,.36,c);P("box",0,.29,0,1.6,.06,.66,"#fff");P("box",-.42,.42,0,.5,.24,.42,"#fbf6ea");P("box",-.42,.56,0,.6,.05,.5,c);P("box",.12,.95,0,.06,1.35,.06,"#8a6a4a");for(let i=0;i<12;i++)put(M.box,(.17+(.66-i*.052)/2)*C,.48+i*.09,-(.17+(.66-i*.052)/2)*N,.66-i*.052,.092,.03,(i>>1)%3===1?"#ffd9a0":"#ffffff",.22,Q)})}
+/* ===== はじまりの町の港：手前の左がわが海。右がわの街と道は、そのまま続く ===== */
+const BAY=(a,b)=>a<=-1&&b>=1,PX=-5.2;
+function bay(){const w=calm?0:clock;put(M.box,0,-.11,-18.7,112,.22,54.6,RD);put(M.box,27.2,-.11,27.3,57.5,.22,37.4,RD);
+  put(M.box,-28.8,-.06,27.3,54.5,.16,37.4,SEA,.1);put(M.box,-28.8,.0,9,54.5,.17,.8,WK);put(M.box,-1.85,.0,27.3,.6,.17,37.4,WK);
+  put(M.box,-28.8,-.055,9.62,54.5,.16,.5,"#83d3e2",.12);put(M.box,-2.35,-.054,27.6,.45,.16,36.4,"#83d3e2",.12);
+  for(let i=0;i<14;i++)put(M.box,0,.004,9+i,.07,.012,.5,LN);
+  for(let i=0;i<24;i++){const x=-3.6-((i*7.3+w*.22)%34),z=11+(i*3.7)%17;put(M.box,x,.025,z,.8,.02,.06,"#a9e0ec",.2)}
+  for(let i=0;i<9;i++)if(Math.abs(-2.9-i*2.1-PX)>.9){put(M.box,-2.9-i*2.1,.15,9.22,.12,.2,.12,"#5d6b74");put(M.sph,-2.9-i*2.1,.27,9.22,.19,.1,.19,"#5d6b74")}
+  for(let i=0;i<11;i++)put(M.box,PX,.04,9.15+i*.32,1.3,.12,.305,PIER[i&1]);for(let i=0;i<4;i++)for(const s of[-1,1]){put(M.box,PX+s*.7,.14,9.5+i*.98,.12,.42,.12,"#8a6a4a");put(M.sph,PX+s*.7,.37,9.5+i*.98,.15,.09,.15,"#fff")}
+  const m=((w*.25+20)%46);sailboat(-4-m,17.5,Math.PI,"#4f9a86",1.15);ferry()}
+let capt=null;const captain=()=>capt=capt||mkA("船長さん",PX+.1,10.5,{up:1});
 /* ===== どこまでも続く街 =====
    区画（8×5）を、道をはさんでずっとならべる。まん中の4区画が、自分の町 */
 const BX=10.4,BZ=7.4,HUSH=[.86,.88,.84];let ENV=[],CORE=null;
@@ -933,7 +947,7 @@ function buildEnv(){for(const m of Object.values(M))m.c=0;let sd=7;const R=()=>(
     else if(v===2){put(M.sph,x+.2,.07,z+.1,3,.06,1.9,"#e6dcc0");put(M.sph,x+.2,.08,z+.1,2.6,.07,1.55,"#8fd0e4",.1);for(const[d,e]of[[-2.9,-1.4],[-2.2,1.2],[2.6,-1.3],[2.9,1.2],[-1,-1.5],[1.1,-1.5],[-3,.1]])T(d,e,.8+R()*.4);bench(x+2.3,z+.2,Math.PI/2);bench(x-1.7,z+.2,-Math.PI/2)}
     else if(v===3){flatHouse(x-1.1,z-.75,P(WL),R()<.5?2:3);put(M.box,x+2.2,.075,z+.1,1.9,.03,3,"#a9b0b2");for(const[d,e]of[[1.75,-.7],[2.65,-.7],[1.75,.9]])if(R()<.8)parked(x+d,z+e,P(["#d98a6a","#7fa6c9","#f3efe4","#8fb58f"]));T(-2.9,1.3,.8);T(-1,1.35,.9);T(.5,1.3,.7)}
     else{H(-2.3);flatHouse(x+1.2,z-.7,P(WL),2);T(-1.1,1.3,.8);T(1,1.35,.9);T(2.8,1.3,.75)}
-    const d=snapData();for(const k in d)for(let i=0;i<d[k].length;i+=14)for(let j=0;j<3;j++)d[k][i+10+j]=d[k][i+10+j]*.74+HUSH[j]*.26;ENV.push({x,z,d})}
+    const d=snapData();for(const k in d)for(let i=0;i<d[k].length;i+=14)for(let j=0;j<3;j++)d[k][i+10+j]=d[k][i+10+j]*.74+HUSH[j]*.26;if(!BAY(a,b))ENV.push({x,z,d})}
   // 自分の町の地面
   for(const a of[-1,1])for(const b of[-1,1]){const x=a*BX/2,z=b*BZ/2;put(M.box,x,.01,z,8,.1,5,WK);put(M.box,x,.04,z,6.8,.06,3.8,GR)}
   for(let i=-9;i<9;i++){const p=i+.5;if(Math.abs(p)>2.4){put(M.box,p,.004,0,.5,.012,.07,LN);put(M.box,p,.004,-BZ,.5,.012,.07,LN);if(Math.abs(p)<6.5)for(const x of[0,-BX])put(M.box,x,.004,p,.07,.012,.5,LN)}}
@@ -947,7 +961,7 @@ function buildEnv(){for(const m of Object.values(M))m.c=0;let sd=7;const R=()=>(
 // 倍率をかけて写す
 function stampS(d0,x,y,z,s){for(const k in d0){const d=d0[k],m=M[k],i=m.c*14;if(!d.length)continue;if(i+d.length>m.data.length){const n=new Float32Array((i+d.length)*2);n.set(m.data);m.data=n}const t=m.data;t.set(d,i);for(let j=i;j<i+d.length;j+=14){t[j]=t[j]*s+x;t[j+1]=t[j+1]*s+y;t[j+2]=t[j+2]*s+z;t[j+3]*=s;t[j+4]*=s;t[j+5]*=s}m.c+=d.length/14}}
 // 見えている区画だけ描く。ox,oy,oz=町の原点、s=倍率
-function streets(ox,oy,oz,s){inT(ox,oy,oz,s,()=>put(M.box,0,-.11,0,112,.22,92,RD));stampS(CORE,ox,oy,oz,s);
+function streets(ox,oy,oz,s){inT(ox,oy,oz,s,bay);stampS(CORE,ox,oy,oz,s);
   for(const e of ENV){let l=1e9,r=-1e9,t=1e9,b=-1e9;for(const dx of[-BX/2-.3,BX/2+.3])for(const dz of[-BZ/2-.3,BZ/2+.3])for(const y of[0,2.4]){const[u,v]=toScreen((e.x+dx)*s+ox,y*s+oy,(e.z+dz)*s+oz);l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,v);b=Math.max(b,v)}if(r>0&&l<innerWidth&&b>0&&t<innerHeight)stampS(e.d,ox,oy,oz,s)}}
 /* 建物をつくる画面：右下の空き地に立っている */
 const SITE=5,IS=1/S;
@@ -970,7 +984,7 @@ function townDraw(){townGround();for(const id of built()){const l=lotOf(id);stam
   const ev=cur1()&&cur1().id;if(ev==="apart"&&T.ev==="apart"&&["event","ask","case","hunt","caught"].includes(scene)){tent(-7.45,2.75,"#e4572e",.4);tent(-6.35,3.4,"#4a94c8",.9);tent(-7.45,4.2,"#f0bd3c",.2)}
   else if("house"in T.lots&&scene!=="event"){const t=(clock/1.5)%2,f=t<1?t:2-t,[a,b]=kids;a.yaw=Math.atan2(b.x-a.x,b.z-a.z);b.yaw=a.yaw+Math.PI;a.up=f<.2;b.up=f>.8;doll(a);doll(b);put(M.sph,mixn(a.x+.2,b.x-.2,f),.45+Math.sin(f*Math.PI)*.8,mixn(a.z,b.z,f),.17,.17,.17,"#e4572e")}
   if(ev==="house"&&["event","ask"].includes(scene))inT(-6.8,.09,3.15,.7,()=>{prop("parcel",0,0,0,.3);prop("parcel",.75,0,.1,.9)});
-  caseDraw();for(const c of cars)carDraw(c);for(const p of[...agents,...stand,...acts])doll(p);
+  if(shipHere()&&clock-shipAt>3&&scene!=="sail")doll(captain());caseDraw();for(const c of cars)carDraw(c);for(const p of[...agents,...stand,...acts])doll(p);
   for(const b of bits){const k=Math.min(1,b.t/b.l*2);put(b.box?M.box:M.sph,b.x,b.y,b.z,b.s*k,(b.box?.3:1)*b.s*k,b.s*k,b.c,.25,b.box?qa(.6,.6,.52,b.r+clock*6):Q0)}flush();
   const L=[...(["ask","free","place"].includes(scene)?built().map(id=>[nameOf(id),lotOf(id).x,BK[id].h+.25,lotOf(id).z]):[]),...(thief&&["ask","hunt"].includes(scene)&&talker!==thief?[["どろぼう",thief.x,.98,thief.z]]:[])],G=$("tags");while(G.children.length<L.length)G.append(document.createElement("span"));
   [...G.children].forEach((e,i)=>{const p=L[i];e.hidden=!p;if(!p)return;if(e.textContent!==p[0])e.textContent=p[0];e.className=p[0]==="どろぼう"?"bad":"";const[x,y]=toScreen(p[1],p[2],p[3]);e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`});
@@ -980,12 +994,32 @@ function townDraw(){townGround();for(const id of built()){const l=lotOf(id);stam
 const at2=(e,y)=>{const[x,z]=pick(e.clientX,e.clientY,y);return[x-X0,z-Z0]},lotAt=(e,y,r,f)=>{const[x,z]=at2(e,y);return LOTS.filter(f).map(l=>[l,Math.hypot(l.x-x,l.z-z)]).filter(v=>v[1]<r).sort((a,b)=>a[1]-b[1])[0]?.[0]},free=l=>!Object.values(T.lots).includes(l.i);
 cv.addEventListener("pointerdown",e=>{if(mode!=="town")return;orbit=null;pan={id:e.pointerId,x0:e.clientX,y0:e.clientY,px:e.clientX,py:e.clientY,moved:false};if(scene==="place")hov=lotAt(e,.1,1.7,free)||null});
 addEventListener("pointermove",e=>{if(mode!=="town")return;if(scene==="place"){if(e.pointerType==="mouse"||pan){const l=lotAt(e,.1,1.7,free)||null;if(l&&l!==hov)SE.hover();hov=l}return}
-  if(pan&&pan.id===e.pointerId){if(!pan.moved&&Math.hypot(e.clientX-pan.x0,e.clientY-pan.y0)<9)return;pan.moved=true;const a=pick(pan.px,pan.py,0),b=pick(e.clientX,e.clientY,0);pan.px=e.clientX;pan.py=e.clientY;if(["ask","free"].includes(scene))view={x:clamp((view?.x??goal.x)+a[0]-b[0],-13,13),z:clamp((view?.z??goal.z)+a[1]-b[1],-10,10)}}});
+  if(pan&&pan.id===e.pointerId){if(!pan.moved&&Math.hypot(e.clientX-pan.x0,e.clientY-pan.y0)<9)return;pan.moved=true;const a=pick(pan.px,pan.py,0),b=pick(e.clientX,e.clientY,0);pan.px=e.clientX;pan.py=e.clientY;if(["ask","free"].includes(scene))view={x:clamp((view?.x??goal.x)+a[0]-b[0],-13,13),z:clamp((view?.z??goal.z)+a[1]-b[1],-10,12)}}});
 addEventListener("pointerup",e=>{if(!pan||pan.id!==e.pointerId)return;const p=pan;pan=null;if(mode!=="town")return;if(scene==="place"){const l=lotAt(e,.1,1.7,free);if(l)place(l);else SE.no();return}if(p.moved)return;if(TALKS.includes(scene)){if(li>=0)next();return}
   if(["ask","free"].includes(scene)){const l=lotAt(e,.55,1.5,l=>!free(l));if(l)peek(built().find(id=>T.lots[id]===l.i))}});
 addEventListener("pointercancel",()=>{pan=null});
 addEventListener("keydown",e=>{if(mode!=="town")return;const f=LOTS.filter(free);if(scene==="place"){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const i=f.indexOf(hov);hov=f[(i+(e.key==="ArrowRight"?1:f.length-1)+(i<0&&e.key==="ArrowLeft"?1:0))%f.length]}else if(e.key==="Enter"&&hov)place(hov)}else if(e.target===document.body&&e.key==="Enter"&&TALKS.includes(scene)&&li>=0)next()});
 
+/* ===== 船で行き来：2つの街は別々のページ。同じ場所に置いて、船でつなぐ =====
+   保存も別々。船に乗ると、もう1つの街のページを開く */
+const HERE="machi-hajimari",THERE="machi-nagisa",TO="nagisa/",DOCK={x:-3.65,z:10.6};
+const sisTown=()=>{try{const o=JSON.parse(getL(THERE));return!!o&&(Object.keys(o.town?.lots||{}).length>0||Object.keys(o.draft||{}).length>0)}catch(e){return false}};
+// 船が来ているか。はじまりの町は、街が完成すると来る
+const SIS0=sisTown(),shipHere=()=>!!T.done||SIS0;
+let shipAt=-99,sailT=0,ARR=false;try{ARR=sessionStorage.getItem("machi-fune")===HERE;sessionStorage.removeItem("machi-fune")}catch(e){}
+const nami=$("nami"),easeIO=t=>t*t*(3-2*t);
+// 船のいる所。k=0 で桟橋、1 で沖
+function ferryAt(){let k=0,yaw=-Math.PI/2;if(scene==="sail")k=(Math.min(1,sT/2.6))**2;else{const t=scene==="dock"?Math.min(1,sT/2.8):clamp((clock-shipAt)/3.2,0,1);k=(1-t)**2;yaw=Math.PI/2-Math.PI*easeIO(clamp((t-.62)/.38,0,1))}return{x:DOCK.x,z:DOCK.z+k*9,yaw}}
+function ferry(){if(!shipHere())return;const f=ferryAt();sailboat(f.x,f.z,f.yaw,"#e4572e",1.05);if(!calm&&(scene==="sail"||scene==="dock"&&sT<2.4))for(let i=0;i<4;i++)put(M.sph,f.x+Math.sin(i*2+clock*3)*.14,.04,f.z+(scene==="sail"?-1:1)*(1+i*.42),.5-i*.07,.03,.3-i*.03,"#fff",.25)}
+function sail(){if(!["ask","free"].includes(scene)||!shipHere())return;audio();quiet();view=null;near1=false;setL(HERE+"-pk",pack());set("sail");side(null);$("shipB").hidden=true;text("なぎさの街へ、しゅっぱつ！");SE.rise();const w=calm?200:1700;setTimeout(()=>nami.classList.add("on"),w);
+  setTimeout(()=>{try{sessionStorage.setItem("machi-fune",THERE)}catch(e){}MOVING=true;location.href=TO+location.search;setTimeout(()=>{MOVING=false;nami.classList.remove("on");enter();text("船が出せませんでした。もう一度ためしてください")},9000)},w+650)}
+// もう1つの街から着いたとき
+function dock(){mode="town";hideTalk();people=[];for(const e of $("tags").children)e.hidden=true;set("dock");side(null);text("はじまりの町が、見えてきました");requestAnimationFrame(()=>requestAnimationFrame(()=>nami.classList.remove("on")))}
+addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+for(const e of["pagehide","visibilitychange"])addEventListener(e,()=>{if(!MOVING)setL(HERE+"-pk",pack())});
+$("shipB").onclick=sail;$("shipG").onclick=sail;
+function shipUI(){const b=$("shipB"),on=mode==="town"&&["ask","free"].includes(scene)&&shipHere()&&clock-shipAt>3;$("shipG").hidden=!shipHere();b.hidden=!on;if(!on)return;const f=ferryAt(),[a,c]=toScreen(f.x,0,f.z+.9),w=b.offsetWidth/2+8,bt=innerHeight-($("panel").classList.contains("away")?120:$("panel").offsetHeight+54);const X=clamp(a,w,innerWidth-w),k=$("keepB"),low=!k.hidden&&X-w<k.offsetWidth+12?50:0;b.style.transform=`translate(${X}px,${clamp(c,$("top").offsetHeight+50,bt-low)}px) translate(-50%,0)`}
+WHO["船長さん"]=WHO["船長さん"]||{b:"#fbfbf7",l:"#33566e",s:"#dba27a",h:"#6b6f78",cap:"#fbfbf7",z:1.04};
 /* はじめる。続きがあれば続きから */
 buildEnv();
 const draw1=draw,step1=stepMode;draw=()=>mode==="town"?townDraw():draw1();stepMode=dt=>{if(mode==="town")return townStep(dt);agents=[];for(const c of cars)stepCar(c,dt);step1(dt)};
@@ -994,9 +1028,9 @@ for(const b of B){const v=save[b.id];if(v){setB(b);if(!valid(b,v.F)||typeof v.s!
 {let ok=true;for(const id of OR){if(!ok)delete T.lots[id];if(!(id in T.lots)||!LOTS[T.lots[id]])ok=false,delete T.lots[id]}}
 for(const id of OR)if(save[id]){setB(B.find(b=>b.id===id));F=save[id].F;fresh();pic[id]=shot();bake(id)}
 setB(B[0]);if(cur1()&&save[cur1().id])want=cur1();T.ev=null;shown=avg();walkers=[];busy();traffic=Math.min(8,2+stage());if(stage())for(const c of PARK.slice(0,traffic))cars.push(c);
-addEventListener("resize",resize);resize();goal={x:0,y:.6,z:0,p:.68,yw:.785,w:21.5,h:13};{const b=B.find(b=>b.id===save.open);if(b&&drafts[b.id]&&(save[b.id]||cur1()?.id===b.id)){for(const id of built())if(!BK[id])bake(id);satUI0();leave();openIt(b)}else enter()}
+addEventListener("resize",resize);resize();goal={x:0,y:.6,z:0,p:.68,yw:.785,w:21.5,h:13};{const b=B.find(b=>b.id===save.open);if(b&&drafts[b.id]&&(save[b.id]||cur1()?.id===b.id)){for(const id of built())if(!BK[id])bake(id);satUI0();leave();openIt(b);nami.classList.remove("on")}else if(ARR)dock();else enter()}setL(HERE+"-pk",pack());
 /* 町を残す・新しい場所へ */
-{const n=draw,a=$("mvA"),k=$("keepB");let was=false;draw=()=>{n();const on=mode==="town"&&["ask","free"].includes(scene)&&!$("panel").classList.contains("away"),e=AT_HOME?k:a;if(on&&!was&&!AT_HOME)a.href=townURL();was=on;caseUI();if(mode==="town")for(const i of["shp","tabs","hint"])$(i).hidden=true;e.hidden=!on||(AT_HOME&&!stage());if(on)e.style.bottom=$("panel").offsetHeight+10+"px"};
+{const n=draw,a=$("mvA"),k=$("keepB");let was=false;draw=()=>{n();const on=mode==="town"&&["ask","free"].includes(scene)&&!$("panel").classList.contains("away"),e=AT_HOME?k:a;if(on&&!was&&!AT_HOME)a.href=townURL();was=on;caseUI();shipUI();if(mode==="town")for(const i of["shp","tabs","hint"])$(i).hidden=true;e.hidden=!on||(AT_HOME&&!stage());if(on)e.style.bottom=$("panel").offsetHeight+10+"px"};
  k.onclick=async()=>{audio();const url=townURL();try{if(navigator.share&&matchMedia("(pointer:coarse)").matches){await navigator.share({title:"MADORIタウン",url});return}await navigator.clipboard.writeText(url);text("町のリンクをコピーしました。メモなどに貼って残せます")}catch(e){if(e.name!=="AbortError")text("リンクを作れませんでした")}}}
 requestAnimationFrame(loop);
 }
