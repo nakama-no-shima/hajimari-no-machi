@@ -1005,7 +1005,7 @@ addEventListener("keydown",e=>{if(mode!=="town")return;const f=LOTS.filter(free)
 const HERE="machi-hajimari",THERE="machi-nagisa",TO="nagisa/",DOCK={x:-3.65,z:10.6};
 const sisTown=()=>{try{const o=JSON.parse(getL(THERE));return!!o&&(Object.keys(o.town?.lots||{}).length>0||Object.keys(o.draft||{}).length>0)}catch(e){return false}};
 // 船が来ているか。はじまりの町は、街が完成すると来る
-const SIS0=sisTown(),shipHere=()=>!!T.done||SIS0;
+const SIS0=sisTown(),shipHere=()=>!!T.done||SIS0||ARR;
 let shipAt=-99,sailT=0,ARR=false;try{ARR=sessionStorage.getItem("machi-fune")===HERE;sessionStorage.removeItem("machi-fune")}catch(e){}
 const nami=$("nami"),easeIO=t=>t*t*(3-2*t);
 // 船のいる所。k=0 で桟橋、1 で沖
