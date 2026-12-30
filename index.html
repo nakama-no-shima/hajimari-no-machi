@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>はじまりの町｜まちづくりパズル</title>
-<meta name="description" content="部屋をはめて家を建てると、町ができていく。無料で遊べる、まちづくりパズル。">
-<meta property="og:title" content="はじまりの町"><meta property="og:description" content="部屋をはめて家を建てると、町ができていく。無料で遊べる、まちづくりパズル。"><meta property="og:type" content="website"><meta property="og:url" content="https://nakama-no-shima.github.io/hajimari-no-machi/"><meta property="og:image" content="https://nakama-no-shima.github.io/hajimari-no-machi/card.png"><meta name="twitter:card" content="summary_large_image">
+<title>MADORIタウン｜家を建てて、街を育てる</title>
+<meta name="description" content="家を建てて、街を育てる。間取りをはめて遊ぶ、無料のまちづくりパズル。">
+<meta property="og:title" content="MADORIタウン"><meta property="og:description" content="家を建てて、街を育てる。間取りをはめて遊ぶ、無料のまちづくりパズル。"><meta property="og:type" content="website"><meta property="og:url" content="https://nakama-no-shima.github.io/hajimari-no-machi/"><meta property="og:image" content="https://nakama-no-shima.github.io/hajimari-no-machi/card2.png"><meta name="twitter:card" content="summary_large_image">
 <script>if(/\bLine\//.test(navigator.userAgent)&&!/openExternalBrowser/.test(location.search))location.replace(location.pathname+"?openExternalBrowser=1"+location.hash)</script>
 <style>
 :root{--ink:#4a3426;--cream:#fffaf0;--go:#4fa862;--org:#ee8f3a;--blu:#4f94c4;--teal:#3aa39a;--sun:#f8c14a}
@@ -977,7 +977,7 @@ setB(B[0]);if(cur1()&&save[cur1().id])want=cur1();T.ev=null;shown=avg();walkers=
 addEventListener("resize",resize);resize();goal={x:0,y:.6,z:0,p:.68,yw:.785,w:21.5,h:13};{const b=B.find(b=>b.id===save.open);if(b&&drafts[b.id]&&(save[b.id]||cur1()?.id===b.id)){for(const id of built())if(!BK[id])bake(id);satUI0();leave();openIt(b)}else enter()}
 /* 町を残す・新しい場所へ */
 {const n=draw,a=$("mvA"),k=$("keepB");let was=false;draw=()=>{n();const on=mode==="town"&&["ask","free"].includes(scene)&&!$("panel").classList.contains("away"),e=AT_HOME?k:a;if(on&&!was&&!AT_HOME)a.href=townURL();was=on;if(mode==="town")for(const i of["shp","tabs","hint"])$(i).hidden=true;e.hidden=!on||(AT_HOME&&!stage());if(on)e.style.bottom=$("panel").offsetHeight+10+"px"};
- k.onclick=async()=>{audio();const url=townURL();try{if(navigator.share&&matchMedia("(pointer:coarse)").matches){await navigator.share({title:"はじまりの町",url});return}await navigator.clipboard.writeText(url);text("町のリンクをコピーしました。メモなどに貼って残せます")}catch(e){if(e.name!=="AbortError")text("リンクを作れませんでした")}}}
+ k.onclick=async()=>{audio();const url=townURL();try{if(navigator.share&&matchMedia("(pointer:coarse)").matches){await navigator.share({title:"MADORIタウン",url});return}await navigator.clipboard.writeText(url);text("町のリンクをコピーしました。メモなどに貼って残せます")}catch(e){if(e.name!=="AbortError")text("リンクを作れませんでした")}}}
 requestAnimationFrame(loop);
 }
 </script>
